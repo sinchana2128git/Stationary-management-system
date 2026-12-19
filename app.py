@@ -318,7 +318,29 @@ def set_status(oid, new):
             remove_file(o)  # delete the PDF after pickup (privacy + saves space)
         db.commit()
     return redirect(url_for("owner"))
-
+# ---------------------------------------------------------------- change password
+@app.route("/change-password", methods=["GET", "POST"])
+@login_required()
+def change_password():
+    if request.method == "POST":
+        old = request.form["old_password"]
+        new = request.form["new_password"]
+        confirm = request.form["confirm_password"]
+        db = get_db()
+        user = db.execute("SELECT * FROM users WHERE id=?", (session["user_id"],)).fetchone()
+        if not check_password_hash(user["password_hash"], old):
+            flash("Old password is wrong.", "error")
+        elif len(new) < 8:
+            flash("New password must have at least 8 letters.", "error")
+        elif new != confirm:
+            flash("The two new passwords are not the same.", "error")
+        else:
+            db.execute("UPDATE users SET password_hash=? WHERE id=?",
+                       (generate_password_hash(new), session["user_id"]))
+            db.commit()
+            flash("Password changed.", "ok")
+            return redirect(url_for("home"))
+    return render_template("change_password.html")
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=True)

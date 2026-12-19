@@ -12,6 +12,7 @@
   <nav>
     {% if session.get('user_id') %}
       <span>{{ session['name'] }}</span>
+      <a href="{{ url_for('change_password') }}">Change password</a>
       <a href="{{ url_for('logout') }}">Logout</a>
     {% endif %}
   </nav>
