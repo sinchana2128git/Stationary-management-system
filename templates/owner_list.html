@@ -1,0 +1,35 @@
+<span id="pending" data-n="{{ pending }}"></span>
+<h3>New and active orders ({{ active|length }}) · <span class="badge pending">{{ pending }} new</span></h3>
+{% if not active %}<p class="muted">No active orders.</p>{% endif %}
+{% for o in active %}
+<div class="card order {{ o.status }}">
+  <div class="row">
+    <strong>{{ o.student_name }} ({{ o.student_usn }})</strong>
+    <span class="badge {{ o.status }}">{{ o.status|upper }}</span>
+  </div>
+  <p>📄 <a href="{{ url_for('file', oid=o.id) }}" target="_blank">{{ o.original_name }}</a>
+     · {{ o.copies }} copies · {{ o.color }} · {{ o.sides }}</p>
+  {% if o.notes %}<p class="muted">Note: {{ o.notes }}</p>{% endif %}
+  {% if o.token %}<div class="token">Token <b>{{ o.token }}</b> · {{ o.pickup_time|fmt_time }}</div>{% endif %}
+  <div class="row actions">
+    {% if o.status in ('pending','scheduled') %}
+    <form method="post" action="{{ url_for('schedule', oid=o.id) }}" class="inline">
+      <input type="time" name="pickup_time" value="{{ o.pickup_time or '' }}" required>
+      <button class="btn small">{{ 'Change time' if o.token else 'Give token & time' }}</button>
+    </form>
+    {% endif %}
+    {% if o.status == 'scheduled' %}
+    <form method="post" action="{{ url_for('set_status', oid=o.id, new='ready') }}"><button class="btn small ok">Mark ready</button></form>
+    {% endif %}
+    {% if o.status in ('scheduled','ready') %}
+    <form method="post" action="{{ url_for('set_status', oid=o.id, new='collected') }}"><button class="btn small">Collected</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% if done %}
+<h3>Finished</h3>
+{% for o in done %}
+<div class="card order {{ o.status }}"><div class="row"><span>{{ o.student_name }} · {{ o.original_name }} · {{ o.token or '-' }}</span><span class="badge {{ o.status }}">{{ o.status }}</span></div></div>
+{% endfor %}
+{% endif %}

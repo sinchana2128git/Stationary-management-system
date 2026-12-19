@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ shop_name }} - Dashboard</h2>
+<p class="muted">This page updates by itself every 10 seconds. Keep it open.</p>
+<div id="list" data-url="{{ url_for('owner_list') }}">{% include 'owner_list.html' %}</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const box = document.getElementById('list');
+let last = parseInt(document.getElementById('pending').dataset.n);
+function beep() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    const o = c.createOscillator(); o.connect(c.destination); o.frequency.value = 880;
+    o.start(); setTimeout(() => o.stop(), 300);
+  } catch (e) {}
+}
+setInterval(() => {
+  if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  fetch(box.dataset.url).then(r => r.ok ? r.text() : null).then(h => {
+    if (!h) return;
+    box.innerHTML = h;
+    const n = parseInt(document.getElementById('pending').dataset.n);
+    if (n > last) beep();
+    last = n;
+    document.title = (n ? '(' + n + ') ' : '') + 'PrintQ';
+  });
+}, 10000);
+</script>
+{% endblock %}

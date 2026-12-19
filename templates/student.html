@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Send a file for printing</h2>
+  <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data" class="grid">
+    <div><label>Shop</label>
+      <select name="shop_id">{% for id, n in shops.items() %}<option value="{{ id }}">{{ n }}</option>{% endfor %}</select></div>
+    <div><label>PDF file (max 20 MB)</label><input type="file" name="file" accept="application/pdf" required></div>
+    <div><label>Copies</label><input type="number" name="copies" value="1" min="1" max="100"></div>
+    <div><label>Colour</label><select name="color"><option>Black &amp; White</option><option>Colour</option></select></div>
+    <div><label>Sides</label><select name="sides"><option>Single side</option><option>Both sides</option></select></div>
+    <div class="full"><label>Note for shop (optional)</label><input name="notes" maxlength="300" placeholder="Example: pages 1-10 only, spiral binding"></div>
+    <div class="full"><button class="btn">Send to shop</button></div>
+  </form>
+</div>
+<h2>My orders</h2>
+<div id="list" data-url="{{ url_for('student_list') }}">{% include 'student_list.html' %}</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const box = document.getElementById('list');
+setInterval(() => {
+  fetch(box.dataset.url).then(r => r.ok ? r.text() : null).then(h => { if (h) box.innerHTML = h; });
+}, 10000);
+</script>
+{% endblock %}

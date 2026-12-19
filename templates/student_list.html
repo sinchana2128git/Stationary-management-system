@@ -1,0 +1,18 @@
+{% if not orders %}<p class="muted">No orders yet.</p>{% endif %}
+{% for o in orders %}
+<div class="card order {{ o.status }}">
+  <div class="row">
+    <strong>{{ o.original_name }}</strong>
+    <span class="badge {{ o.status }}">{{ {'pending':'Waiting for shop','scheduled':'Time given','ready':'READY - come now','collected':'Collected','cancelled':'Cancelled'}[o.status] }}</span>
+  </div>
+  <p class="muted">{{ o.copies }} copies · {{ o.color }} · {{ o.sides }} · Shop {{ o.shop_id }} · {{ o.created_at }}</p>
+  {% if o.token %}
+    <div class="token">Token <b>{{ o.token }}</b> · Come at <b>{{ o.pickup_time|fmt_time }}</b></div>
+  {% endif %}
+  {% if o.status in ('pending','scheduled') %}
+    <form method="post" action="{{ url_for('cancel', oid=o.id) }}" onsubmit="return confirm('Cancel this order?')">
+      <button class="btn small danger">Cancel</button>
+    </form>
+  {% endif %}
+</div>
+{% endfor %}
